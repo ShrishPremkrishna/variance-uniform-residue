@@ -13,8 +13,11 @@ Nothing else is assumed. The theorem also gives an explicit deficit, and equalit
 that is uniform modulo 1 with mean 1/2.
 
 For symmetric variables on the interval the bound follows from a lemma of Ordentlich (1999), who also proposed the reflection step we use. The
-question is motivated by a conjecture of Shamai on the entropy of such sums, and the paper proves nothing about entropy. It says in detail what
-was known before.
+question is motivated by a conjecture of Shamai on the entropy of such sums, and the paper proves nothing about entropy.
+
+The case r = 3 was essentially contained in a
+[manuscript by LUOLINGc325](https://github.com/LUOLINGc325/EDGE-Public/tree/38c36d3ee07e65cda14f6e22a96a66130f41efa5/papers/quaternary-sum-entropy)
+first posted on November 25, 2026, which we found after the first version was public. The paper says in detail what was known before.
 
 ## The Lean proof
 
@@ -33,6 +36,7 @@ The last line it prints should be `VERIFIED`. The first step downloads a prebuil
 ## Provenance and licences
 
 AI systems (OpenAI Codex and Anthropic Claude) found the proof, wrote the Lean formalization, searched the literature and wrote the
-paper. No person has checked the argument. The literature search found no earlier proof but was not exhaustive.
+paper. No person has checked the argument. The literature search found no earlier proof beyond the cases
+named above but was not exhaustive.
 
 `make pdf` rebuilds the paper. Licences: [CC BY 4.0](paper/LICENSE) for the paper, [MIT](lean/LICENSE) for the Lean code.
