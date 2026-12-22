@@ -1,0 +1,205 @@
+\documentclass[11pt]{amsart}
+\usepackage[letterpaper,hmargin=1in,vmargin=0.95in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amssymb,booktabs,array}
+\usepackage[expansion=false]{microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={How much variance is left when a sum is uniform modulo one?},pdfauthor={Shrish Premkrishna}}
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Bin}{\operatorname{Bin}}
+\newcommand{\KL}{\operatorname{KL}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\law}{\mathcal L}
+\newcommand{\ent}{\mathcal E}
+\newcommand{\C}{\mathcal C}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\dbar}{\Delta}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{rem}[thm]{Remark}
+\numberwithin{equation}{section}
+\allowdisplaybreaks
+
+\title[Variance of sums that are uniform modulo one]{How much variance is left when a sum\\ is uniform modulo one?}
+\author{Shrish Premkrishna}
+\date{December 22, 2026}
+\subjclass[2020]{Primary 60E15; Secondary 60G50, 94A17, 68V20}
+\keywords{Sums of independent random variables, conditional variance, Harris inequality, characteristic function, Shamai's conjecture, Lean}
+\thanks{This paper is licensed under \href{https://creativecommons.org/licenses/by/4.0/}{Creative Commons Attribution 4.0 International (CC BY 4.0)}. The accompanying Lean code is under the MIT licence.}
+
+\begin{document}
+\begin{abstract}
+Let $S$ be a sum of $n$ independent random variables with values in $[0,1]$, and let $R$ be its fractional part. We prove that if $R$ is uniformly distributed, then the conditional variance of $S$ given $R$ is on average at most $(n-1)/4$. If the variables are multiples of $1/r$ and $R$ is uniform on $\{0,\frac1r,\dots,\frac{r-1}r\}$, the bound is $(n-1+\frac1r)/4$. Nothing else is assumed. Equality holds only for $n-1$ fair bits and one further variable, and we give an explicit lower bound for the deficit. For variables that are symmetric about $\frac12$ the bound on the interval follows from a lemma of Ordentlich. He proposed to reach general variables by reflecting each of them about $\frac12$ at random, and conjectured that this cannot lower the entropy of the sum. We show that it cannot lower the average conditional variance, because the characteristic function of a sum with uniform fractional part vanishes at every nonzero integer frequency. The question is motivated by a conjecture of Shamai on the differential entropy of sums. The theorem has a complete proof in Lean.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+Add $n$ independent random variables with values in $[0,1]$. The variance of the sum $S$ is at most $n/4$, and fair bits attain this value. But then $S$ is an integer. Suppose that we want the fractional part of $S$ to be uniformly distributed instead. How much variance is then left in the integer part?
+
+One uniform variable and $n-1$ fair bits leave $(n-1)/4$. There are other ways to make the fractional part uniform, and several variables can share the task. For example, if $X_1$ is uniform on $\{0,\frac12\}$ and $X_2$ is uniform on $[0,\frac12]$, then neither is uniform on $[0,1]$, but $X_1+X_2$ is. Our main result is that sharing never helps, and that it costs a definite amount.
+
+We treat two cases together. The variables take values in $\{0,\frac1r,\dots,1\}$ for an integer $r\ge2$, or in $[0,1]$. In the second case we read $1/r$ as $0$. Let
+\[
+ S=X_1+\dots+X_n,\qquad R=S\bmod1,
+\]
+so that $R$ takes values in $\{0,\frac1r,\dots,\frac{r-1}r\}$ or in $[0,1)$. Let
+\begin{equation}\label{bdD}
+ b_i=\E X_i-\tfrac12,\qquad d_i=\min(X_i,1-X_i),\qquad D=\E\Bigl[\sum_i d_i-\max_i d_i\Bigr].
+\end{equation}
+Here $d_i$ is the (random) distance of $X_i$ from the endpoints $0$ and $1$, and $D$ measures how far the variables other than the most interior one are from the endpoints. Finally let
+\begin{equation}\label{Psi}
+ \Psi(x)=\max_{0\le t\le1/2}\Bigl(tx-\frac{t^2}4\Bigr)=
+ \begin{cases}x^2,&0\le x\le\frac14,\\[2pt] \frac x2-\frac1{16},&x\ge\frac14.\end{cases}
+\end{equation}
+
+\begin{thm}\label{variance}
+Let $X_1,\dots,X_n$ be independent with values in $\{0,\frac1r,\dots,1\}$, or in $[0,1]$. If $R$ is uniformly distributed, then
+\begin{equation}\label{vareq}
+ \E\Var(S\mid R)\le\frac{n-1+1/r}4-\sum_ib_i^2-\Psi(D).
+\end{equation}
+In particular $\E\Var(S\mid R)\le(n-1+1/r)/4$. Equality holds in this last bound if and only if, up to order, $n-1$ of the variables are fair on $\{0,1\}$ and the remaining one has mean $\frac12$ and is uniform modulo~$1$.
+\end{thm}
+
+There is no condition relating $n$ and $r$, and no assumption on the individual variables. The proof uses only Parseval's identity and Harris's correlation inequality.
+
+\subsection*{Formal proof}
+Theorem~\ref{variance} has been proved in Lean~4 with Mathlib, in both cases and with the characterization of equality. The proof uses only the three standard axioms of Lean. The file \texttt{Statement.lean} in the accompanying code contains the definitions and the statement alone, so that a reader can compare it with the text. The two parts of Theorem~\ref{variance} are called \texttt{GridStatement} and \texttt{IntervalStatement} there, and the theorems \texttt{grid\_theorem} and \texttt{interval\_theorem} in \texttt{Main.lean} prove them. The formal proof follows the argument below, with the reflected variables realized by independent signs on a product space.
+
+\subsection*{The idea}
+For symmetric variables Theorem~\ref{variance} is a statement about random signs. Condition on how far each variable is from $\frac12$, as Ordentlich does. What remains is a sum of independent signs with coefficients. Rounding $S$ to the middle of its cell $(k,k+1)$ gives an increasing function of the signs, and so does the difference between the full sum of signs and the rounded value. By Harris's inequality the two are nonnegatively correlated, and this gives the bound.
+
+For general variables we replace each law by the average of itself and its mirror image under $x\mapsto1-x$. This step was proposed by Ordentlich \cite[(11)]{O99}, who conjectured that it cannot lower the entropy of the sum. We show that it cannot lower $\E\Var(S\mid R)$ if $R$ is uniform. The reason is a feature of the characteristic function. Uniformity of $R$ means that at every nonzero frequency some variable has a zero, and at a zero the relevant Fourier coefficients transform in a very simple way (Lemma~\ref{zeros}).
+
+\subsection*{Background and earlier work}
+Our interest in the inequality comes from a question on entropy. Shamai asked which independent variables $X_1,\dots,X_n$ with values in $[0,1]$ maximize the differential entropy of their sum. This is the question of how much $n$ users with peak-limited inputs can send in total over an additive channel when the noise is very weak. He conjectured that one uniform variable and $n-1$ fair bits are optimal. The question goes back to a 1992 grant application of Shamai and Verd\'u. We know it from Ordentlich \cite{O99,O06}, who proved the conjecture for variables that are symmetric about $\frac12$ and records in \cite[footnote~1]{O99} that Shamai expected it without symmetry. Yu \cite{Yu} gave a shorter proof of Ordentlich's theorem. Kova\v{c}evi\'c \cite{K21} stated the analogous conjecture for Shannon entropy and variables on $\{0,1,\dots,r\}$. Schubr \cite{Schubr} studies it in an extensive preprint. His example of two variables on $\{0,3,6\}$ and $\{0,1,8\}$, neither uniform modulo $9$ but with a uniform sum, shows on a grid how variables can share the task of making the sum uniform. Given the fractional part of the sum, its integer part is an integer variable whose entropy is controlled by its variance. A sum with large entropy therefore needs a nearly uniform fractional part and a large average conditional variance, and Theorem~\ref{variance} limits what is possible when the fractional part is exactly uniform. It is a statement about variance, and we claim nothing here about either conjecture.
+
+Conditioning symmetric variables on their distances from the center, so that only independent signs remain, is Ordentlich's device \cite[Section~2]{O99}. His Lemma~1 compares a sum of shortened signs with a sum of $n-1$ full signs. For symmetric variables on $[0,1]$ whose sum is almost surely not an integer, in particular if $R$ is uniform on $[0,1)$, it implies the bound $\E\Var(S\mid R)\le(n-1)/4$, as we explain in Remark~\ref{rem:ord}. New in Theorem~\ref{variance} are the passage to variables without symmetry, the grid case with its term $\frac1r$, the deficit, and the equality cases.
+
+\section{Proof of the variance inequality}\label{sec:round}
+
+\subsection{Notation}\label{sec:setting}
+We treat the two cases of Theorem~\ref{variance} together.
+\begin{itemize}
+\item \emph{Grid case.} $r\ge2$ is an integer and the $X_i$ take values in $\{0,\frac1r,\dots,1\}$.
+\item \emph{Interval case.} The $X_i$ take values in $[0,1]$. We write $r=\infty$ and $1/r=0$.
+\end{itemize}
+In both cases $X_1,\dots,X_n$ are independent, and $R$ takes values in
+\[
+ G=\{0,\tfrac1r,\dots,\tfrac{r-1}r\}\ \text{or}\ G=[0,1),
+\]
+with addition modulo $1$. Let $u$ be the uniform probability measure on $G$. Let $W=\Var(\E[S\mid R])$, so that $\E\Var(S\mid R)=\Var S-W$.
+
+For an integer $k$ let $e_k(x)=e^{2\pi\mathrm ikx}$, a character of $G$. The nonzero \emph{frequencies} are the integers $k\ne0$ with $-\frac r2<k\le\frac r2$ in the grid case, which give each nontrivial character once, and all integers $k\ne0$ in the interval case. For each frequency let
+\begin{gather*}
+ z_i=\E e_k(X_i),\qquad a_i=\E\bigl[(X_i-\E X_i)e_k(X_i)\bigr],\\
+ z(k)=\E e_k(R)=\prod_iz_i,\qquad m_k=\E\bigl[(S-\E S)e_k(S)\bigr]=\sum_ia_i\prod_{j\ne i}z_j .
+\end{gather*}
+
+\subsection{Reflection}
+Let $X_1^*,\dots,X_n^*$ be independent, where the law of $X_i^*$ is the average of the laws of $X_i$ and $1-X_i$. Put $S^*=\sum X_i^*$ and $R^*=S^*\bmod1$. We call this \emph{reflection}, and stars denote the quantities above for the reflected variables. The distance $\min(X_i^*,1-X_i^*)$ has the same law as $d_i$, and
+\begin{equation}\label{varstar}
+ \E X_i^*=\tfrac12,\qquad \Var S^*=\Var S+\sum_ib_i^2 .
+\end{equation}
+
+\begin{lem}[Reflection at zeros]\label{zeros}
+We have $|z^*(k)|\le|z(k)|$ for every nonzero frequency $k$. If $z(k)=0$, then $z^*(k)=0$ and $|m_k^*|\le|m_k|$.
+\end{lem}
+\begin{proof}
+Since $e_k(1-x)=\overline{e_k(x)}$, we have $z_i^*=\operatorname{Re}z_i$, which gives the first claim, and
+\begin{equation}\label{astar}
+ a_i^*=\E\bigl[(X_i^*-\tfrac12)e_k(X_i^*)\bigr]=\mathrm i\operatorname{Im}\E\bigl[(X_i-\tfrac12)e_k(X_i)\bigr]=\mathrm i\operatorname{Im}(a_i+b_iz_i).
+\end{equation}
+Let $z(k)=0$. If $z_i=0$ for at least two indices $i$, then every product $\prod_{j\ne i}z_j$ and every product $\prod_{j\ne i}z_j^*$ vanishes, so $m_k=m_k^*=0$. If $z_i=0$ for exactly one $i$, then only the $i$th terms survive. By \eqref{astar} $a_i^*=\mathrm i\operatorname{Im}a_i$, so $|m_k^*|=|\operatorname{Im}a_i|\prod_{j\ne i}|z_j^*|\le|a_i|\prod_{j\ne i}|z_j|=|m_k|$.
+\end{proof}
+
+\subsection{Rounding}
+Let $v$ be the \emph{sawtooth} on $G$,
+\[
+ v(0)=0,\qquad v(x)=x-\tfrac12\quad(0<x<1).
+\]
+For a real number $y$ we have $y-v(y\bmod1)=\frac12(\lfloor y\rfloor+\lceil y\rceil)$. This is $y$ if $y$ is an integer, and the midpoint of the cell between two integers otherwise.
+
+\begin{lem}[Rounding inequality]\label{rounding}
+Let $0\le t\le\frac12$. For all independent $X_1,\dots,X_n$, with no assumption on $R$,
+\[
+ \E\Bigl[\Bigl(S^*-\frac n2-(1-t)v(R^*)\Bigr)^2\Bigr]\le\frac{n-1+\Prb(R^*=0)}4-tD+\frac{t^2}4 .
+\]
+\end{lem}
+\begin{proof}
+Condition on the distances $d_i=\min(X_i^*,1-X_i^*)$. Then $X_i^*=\frac12+\frac12c_i\eps_i$ with $c_i=1-2d_i\in[0,1]$ and independent fair signs $\eps_i$. (If $c_i=0$, the sign is an additional independent one.) Until the last step all expectations are over the signs, for fixed $d_i$. Put
+\[
+ Y=S^*-\frac n2=\frac12\sum_ic_i\eps_i,\qquad U=\frac12\sum_i\eps_i,\qquad J_0=Y-v(R^*).
+\]
+Since $J_0+\frac n2=\frac12(\lfloor S^*\rfloor+\lceil S^*\rceil)$ is nondecreasing in $S^*$ and increases by exactly one over each unit step, raising one $\eps_i$ from $-1$ to $1$ raises $S^*$ by $c_i\in[0,1]$ and hence raises $J_0$ by an amount in $[0,1]$. It raises $U$ by $1$. So both $J_0$ and $U-J_0$ are nondecreasing in each sign. Changing all signs turns $S^*$ into $n-S^*$ and $R^*$ into $-R^*$, so $J_0$ is odd, and $\E J_0=\E U=0$. Harris's inequality \cite{Harris} (nondecreasing functions of independent variables are nonnegatively correlated) gives $\E J_0(U-J_0)\ge0$. Therefore
+\begin{equation}\label{harris}
+ \E J_0^2\le\E J_0U=\E U^2-\E U(U-J_0)\le\E U^2-\E(U-J_0)^2\le B',
+\end{equation}
+where $B'=\frac14(n-1+\Prb(R^*=0))$. The last inequality holds because $U+\frac n2$ is an integer, and $J_0+\frac n2$ is an integer plus $\frac12$ if $S^*$ is not an integer. So $|U-J_0|\ge\frac12$ whenever $R^*\ne0$.
+
+Next we bound $\E J_0Y$. Let $e_i=2\E J_0\eps_i$. This is the mean increase of $J_0$ when $\eps_i$ goes from $-1$ to $1$, so $0\le e_i\le1$. By \eqref{harris}, $\sum_ie_i=4\E J_0U\le4B'$, and $4B'\ge n-1$. Let $i_0$ be an index with $d_{i_0}=\max d_i$, so that $c_{i_0}$ is smallest. Then
+\begin{align*}
+ 4\E J_0Y=\sum_ic_ie_i&=c_{i_0}\sum_ie_i+\sum_{i\ne i_0}(c_i-c_{i_0})e_i
+ \le4B'c_{i_0}+\sum_{i\ne i_0}(c_i-c_{i_0})\\
+ &=(4B'-n+1)c_{i_0}+\sum_{i\ne i_0}c_i\le4B'-2\Bigl(\sum_id_i-\max_id_i\Bigr).
+\end{align*}
+In the last step we used $c_{i_0}\le1$, $4B'-n+1\ge0$ and $c_i=1-2d_i$.
+
+Finally $Y=J_0+v$ with $v=v(R^*)$, so $J_0v=J_0Y-J_0^2$ and
+\[
+ (Y-(1-t)v)^2=(J_0+tv)^2=(1-2t)J_0^2+2tJ_0Y+t^2v^2 .
+\]
+The coefficients are nonnegative for $0\le t\le\frac12$, and $v^2\le\frac14$. So the expectation is at most
+\[
+ (1-2t)B'+2t\Bigl(B'-\tfrac12\bigl(\textstyle\sum_id_i-\max_id_i\bigr)\Bigr)+\tfrac{t^2}4=B'-t\bigl(\textstyle\sum_id_i-\max_id_i\bigr)+\tfrac{t^2}4 .
+\]
+Average over the distances.
+\end{proof}
+
+\begin{rem}[Relation to Ordentlich's lemma]\label{rem:ord}
+Let $t=0$, and suppose that $S^*$ is almost surely not an integer. Lemma~1 of \cite{O99} says that for fixed $c_i\in[0,1]$ and $0\le j<\frac n2$ the sum $2Y=\sum c_i\eps_i$ lies in $[-n+2j,n-2j]$ at least as often as a sum of $n-1$ fair signs does. If $S^*\in(k,k+1)$, then $2J_0=2k+1-n$ is the midpoint of the cell $(2k-n,2k+2-n)$ that contains $2Y$. So the lemma says that $|2J_0|$ is stochastically at most the absolute value of a sum of $n-1$ fair signs, and hence $\E J_0^2\le\frac{n-1}4$. This is Lemma~\ref{rounding} in the case at hand. It gives $\E\Var(S\mid R)\le\frac{n-1}4$ for symmetric variables whose sum is almost surely not an integer, even if $R$ is not uniform. Ordentlich's lemma is stronger than this bound on the second moment. The proof above is shorter than his, and it gives the term $tD$ and the exact cost of mass on the integers.
+\end{rem}
+
+\subsection{Conclusion}
+\begin{proof}[Proof of Theorem~\ref{variance}]
+If $R$ is uniform, then $z(k)=0$ for all nonzero $k$. By Lemma~\ref{zeros}, $z^*(k)=0$ too, so $R^*$ is uniform, and $|m^*_k|\le|m_k|$. The function $\phi(R)=\E[S-\E S\mid R]$ is bounded, has mean zero, and $\int\phi e_k\,du=m_k$. Parseval's identity on $L^2(G,u)$ gives $W=\sum_{k\ne0}|m_k|^2$, and in the same way $W^*=\sum_{k\neq0}|m_k^*|^2$. So $W^*\le W$, and by \eqref{varstar}
+\[
+ \E\Var(S\mid R)=\Var S-W\le\Var S^*-W^*-\sum_ib_i^2=\E\Var(S^*\mid R^*)-\sum_ib_i^2 .
+\]
+The conditional mean is the best predictor in mean square. Since $\Prb(R^*=0)=\frac1r$, Lemma~\ref{rounding} gives
+\[
+ \E\Var(S^*\mid R^*)\le\frac{n-1+1/r}4-tD+\frac{t^2}4\qquad(0\le t\le\tfrac12).
+\]
+Choosing the best $t$ proves \eqref{vareq}.
+
+For equality in the bound by $(n-1+1/r)/4$, all $b_i$ and $D$ must vanish. Since $D\ge\E\min(d_i,d_j)$ for $i\ne j$, independence shows that at most one $d_i$ is not almost surely $0$. The other $n-1$ variables live on $\{0,1\}$ and have mean $\frac12$, so they are fair. They do not affect $R$, so the remaining variable is uniform modulo $1$, and it has mean $\frac12$. Conversely, let $X_1$ have these properties and let the others be fair bits. In the grid case the mean condition says that $X_1$ gives mass $\frac1{2r}$ to each endpoint. Given $R=0$, the sum is then a sum of $n$ fair bits. Given $R=x\ne0$, it is $x$ plus $n-1$ fair bits. So the average conditional variance is $(n-1+1/r)/4$, and the same holds with $1/r=0$ in the interval case.
+\end{proof}
+\section{A question}
+Does
+\[
+ \E\Var(S\mid R)\le\frac{n-1+\Prb(R=0)}4
+\]
+hold for all independent variables with values in $[0,1]$, without uniformity of $R$? For symmetric variables this is Lemma~\ref{rounding} with $t=0$. Our numerical searches found no counterexample.
+
+\section*{Note on AI assistance}
+AI systems (OpenAI Codex and Anthropic Claude) found the proof, wrote the Lean formalization, searched the literature and wrote this paper. No person has checked the argument. The literature search, last repeated on 22 December 2026, found no earlier proof of Theorem~\ref{variance}, but it was not exhaustive. We know \cite{O06} and \cite{Yu} only from their abstracts.
+
+\begin{thebibliography}{99}
+\bibitem{Harris} T. E. Harris, A lower bound for the critical probability in a certain percolation process, \emph{Proc. Cambridge Philos. Soc.} \textbf{56} (1960), 13--20. \href{https://doi.org/10.1017/S0305004100034241}{doi:10.1017/S0305004100034241}.
+\bibitem{K21} M. Kova\v{c}evi\'c, On the maximum entropy of a sum of independent discrete random variables, \emph{Theory Probab. Appl.} \textbf{66} (2021), 482--487. \href{https://doi.org/10.1137/S0040585X97T99054X}{doi:10.1137/S0040585X97T99054X}. \href{https://arxiv.org/abs/2008.01138v3}{arXiv:2008.01138v3}.
+\bibitem{O99} E. Ordentlich, Maximizing the entropy of a sum of independent random variables, Technical Report HPL-1999-120, HP Laboratories, October 1999.
+\bibitem{O06} E. Ordentlich, Maximizing the entropy of a sum of independent bounded random variables, \emph{IEEE Trans. Inform. Theory} \textbf{52} (2006), 2176--2181. \href{https://doi.org/10.1109/TIT.2006.872858}{doi:10.1109/TIT.2006.872858}.
+\bibitem{Schubr} S. Schubr, The maximum entropy of a sum of independent finite-alphabet variables: Kova\v{c}evi\'c's conjecture for four, five and six symbols and every number of summands, preprint, edition 12, 11 December 2026, Zenodo. \href{https://doi.org/10.5281/zenodo.25109348}{doi:10.5281/zenodo.25109348}.
+\bibitem{Yu} Y. Yu, Maximum entropy for sums of symmetric and bounded random variables: a short derivation, \emph{IEEE Trans. Inform. Theory} \textbf{54} (2008), 1818--1819. \href{https://doi.org/10.1109/TIT.2008.917660}{doi:10.1109/TIT.2008.917660}.
+\end{thebibliography}
+\end{document}

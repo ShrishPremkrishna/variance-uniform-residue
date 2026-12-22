@@ -1,0 +1,61 @@
+grid_theorem : GridStatement
+interval_theorem : IntervalStatement
+def ResidueVariance.total.{u_1} : {Ω : Type u_1} → {n : ℕ} → (Fin n → Ω → ℝ) → Ω → ℝ :=
+fun {Ω} {n} X ω => ∑ i, X i ω
+def ResidueVariance.residue.{u_1} : {Ω : Type u_1} → {n : ℕ} → (Fin n → Ω → ℝ) → Ω → ℝ :=
+fun {Ω} {n} X ω => Int.fract (total X ω)
+def ResidueVariance.meanCondVar.{u_1} : {Ω : Type u_1} →
+  [inst : MeasurableSpace Ω] → {n : ℕ} → MeasureTheory.Measure Ω → (Fin n → Ω → ℝ) → ℝ :=
+fun {Ω} [MeasurableSpace Ω] {n} P X =>
+  ∫ (ω : Ω), ProbabilityTheory.condVar (MeasurableSpace.comap (residue X) inferInstance) (total X) P ω ∂P
+def ResidueVariance.endDist : ℝ → ℝ :=
+fun x => min x (1 - x)
+def ResidueVariance.spread.{u_1} : {Ω : Type u_1} →
+  [inst : MeasurableSpace Ω] → {n : ℕ} → MeasureTheory.Measure Ω → (Fin n → Ω → ℝ) → ℝ :=
+fun {Ω} [MeasurableSpace Ω] {n} P X => ∫ (ω : Ω), ∑ i, endDist (X i ω) - ⨆ i, endDist (X i ω) ∂P
+def ResidueVariance.Psi : ℝ → ℝ :=
+fun x => if x ≤ 1 / 4 then x ^ 2 else x / 2 - 1 / 16
+structure ResidueVariance.Admissible.{u_1} {Ω : Type u_1} [MeasurableSpace Ω] {n : ℕ} (P : MeasureTheory.Measure Ω)
+  (X : Fin n → Ω → ℝ) : Prop
+number of parameters: 5
+fields:
+  ResidueVariance.Admissible.measurable : ∀ (i : Fin n), Measurable (X i)
+  ResidueVariance.Admissible.independent : ProbabilityTheory.iIndepFun X P
+  ResidueVariance.Admissible.mem : ∀ (i : Fin n) (ω : Ω), X i ω ∈ Set.Icc 0 1
+constructor:
+  ResidueVariance.Admissible.mk.{u_1} {Ω : Type u_1} [MeasurableSpace Ω] {n : ℕ} {P : MeasureTheory.Measure Ω}
+    {X : Fin n → Ω → ℝ} (measurable : ∀ (i : Fin n), Measurable (X i)) (independent : ProbabilityTheory.iIndepFun X P)
+    (mem : ∀ (i : Fin n) (ω : Ω), X i ω ∈ Set.Icc 0 1) : Admissible P X
+def ResidueVariance.UniformOnGrid.{u_1} : {Ω : Type u_1} →
+  [inst : MeasurableSpace Ω] → MeasureTheory.Measure Ω → ℕ → (Ω → ℝ) → Prop :=
+fun {Ω} [MeasurableSpace Ω] P r Y => ∀ j < r, P.real {ω | Y ω = ↑j / ↑r} = 1 / ↑r
+def ResidueVariance.UniformOnInterval.{u_1} : {Ω : Type u_1} →
+  [inst : MeasurableSpace Ω] → MeasureTheory.Measure Ω → (Ω → ℝ) → Prop :=
+fun {Ω} [MeasurableSpace Ω] P Y => MeasureTheory.Measure.map Y P = MeasureTheory.volume.restrict (Set.Ico 0 1)
+def ResidueVariance.FairBit.{u_1} : {Ω : Type u_1} →
+  [inst : MeasurableSpace Ω] → MeasureTheory.Measure Ω → (Ω → ℝ) → Prop :=
+fun {Ω} [MeasurableSpace Ω] P Y => P.real {ω | Y ω = 0} = 1 / 2 ∧ P.real {ω | Y ω = 1} = 1 / 2
+def ResidueVariance.GridStatement.{u_2} : Prop :=
+∀ (Ω : Type u_2) [inst : MeasurableSpace Ω] (P : MeasureTheory.Measure Ω) [MeasureTheory.IsProbabilityMeasure P]
+  (n r : ℕ) (X : Fin n → Ω → ℝ),
+  2 ≤ r →
+    Admissible P X →
+      (∀ (i : Fin n) (ω : Ω), ∃ k, X i ω = ↑k / ↑r) →
+        UniformOnGrid P r (residue X) →
+          meanCondVar P X ≤ (↑n - 1 + 1 / ↑r) / 4 - ∑ i, (∫ (ω : Ω), X i ω ∂P - 1 / 2) ^ 2 - Psi (spread P X) ∧
+            (meanCondVar P X = (↑n - 1 + 1 / ↑r) / 4 ↔
+              ∃ a,
+                (∀ (i : Fin n), i ≠ a → FairBit P (X i)) ∧
+                  ∫ (ω : Ω), X a ω ∂P = 1 / 2 ∧ UniformOnGrid P r fun ω => Int.fract (X a ω))
+def ResidueVariance.IntervalStatement.{u_2} : Prop :=
+∀ (Ω : Type u_2) [inst : MeasurableSpace Ω] (P : MeasureTheory.Measure Ω) [MeasureTheory.IsProbabilityMeasure P] (n : ℕ)
+  (X : Fin n → Ω → ℝ),
+  Admissible P X →
+    UniformOnInterval P (residue X) →
+      meanCondVar P X ≤ (↑n - 1) / 4 - ∑ i, (∫ (ω : Ω), X i ω ∂P - 1 / 2) ^ 2 - Psi (spread P X) ∧
+        (meanCondVar P X = (↑n - 1) / 4 ↔
+          ∃ a,
+            (∀ (i : Fin n), i ≠ a → FairBit P (X i)) ∧
+              ∫ (ω : Ω), X a ω ∂P = 1 / 2 ∧ UniformOnInterval P fun ω => Int.fract (X a ω))
+'ResidueVariance.grid_theorem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ResidueVariance.interval_theorem' depends on axioms: [propext, Classical.choice, Quot.sound]
